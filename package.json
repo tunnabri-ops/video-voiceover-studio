@@ -1,0 +1,1 @@
+{"description":"Browser-based Bangla/English video voiceover studio: timed script, TTS preview, voice recording, subtitle import/export, WebM export.","license":"MIT","name":"video-voiceover-studio","private":true,"scripts":{"start":"python3 -m http.server 8000","test":"node --test tests/*.test.js"},"version":"1.0.0"}
