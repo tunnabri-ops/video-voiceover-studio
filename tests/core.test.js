@@ -201,3 +201,17 @@ test('splitSegmentBySentence shares time by word count', () => {
   assert.equal(core.splitSegmentBySentence(
     { start: 0, end: 4, text: 'Only one' }).length, 1);
 });
+
+
+test('scriptStats totals words, coverage and implied speed', () => {
+  const stats = core.scriptStats([
+    { start: 1, end: 4, text: 'one two three four five six' },
+    { start: 5, end: 8, text: 'seven eight nine ten eleven twelve' },
+    { start: 9, end: 10, text: '   ' }
+  ]);
+  assert.deepEqual(stats, {
+    segments: 2, words: 12, coveredSeconds: 6,
+    wordsPerMinute: 120, firstStart: 1, lastEnd: 8
+  });
+  assert.equal(core.scriptStats([]).wordsPerMinute, 0);
+});

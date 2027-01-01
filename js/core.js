@@ -288,6 +288,22 @@
     return 'over';
   }
 
+  // Whole-script totals for the status line: segment/word counts,
+  // covered seconds, and the narration speed the script implies.
+  function scriptStats(segments) {
+    var segs = (segments || []).filter(hasText);
+    var words = segs.reduce(function (sum, s) { return sum + countWords(s.text); }, 0);
+    var covered = segs.reduce(function (sum, s) { return sum + segmentDuration(s); }, 0);
+    return {
+      segments: segs.length,
+      words: words,
+      coveredSeconds: round3(covered),
+      wordsPerMinute: covered > 0 ? Math.round(words / covered * 60) : 0,
+      firstStart: segs.length ? round3(Math.min.apply(null, segs.map(function (s) { return s.start; }))) : 0,
+      lastEnd: segs.length ? round3(Math.max.apply(null, segs.map(function (s) { return s.end; }))) : 0
+    };
+  }
+
   function round3(value) {
     return Math.round(value * 1000) / 1000;
   }
@@ -310,6 +326,7 @@
     segmentDuration: segmentDuration,
     countWords: countWords,
     estimateSpeechSeconds: estimateSpeechSeconds,
-    fitStatus: fitStatus
+    fitStatus: fitStatus,
+    scriptStats: scriptStats
   };
 });
