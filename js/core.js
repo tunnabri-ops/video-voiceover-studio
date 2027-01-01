@@ -228,6 +228,35 @@
     return out;
   }
 
+  // Split a long segment into sentence-sized pieces, sharing the time
+  // window in proportion to each piece's word count. Bangla danda and
+  // Latin sentence punctuation both count as sentence ends. A segment
+  // with a single sentence is returned unchanged (as a copy).
+  function splitSegmentBySentence(seg) {
+    var text = String((seg && seg.text) || '').trim();
+    var pieces = text.match(/[^.!?।]+[.!?।]+\s*|[^.!?।]+$/g) || [];
+    pieces = pieces.map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!seg || pieces.length <= 1 || !(seg.end > seg.start)) {
+      return [Object.assign({}, seg)];
+    }
+    var totalWords = pieces.reduce(function (sum, s) {
+      return sum + Math.max(1, countWords(s));
+    }, 0);
+    var span = seg.end - seg.start;
+    var cursor = seg.start;
+    return pieces.map(function (piece, i) {
+      var share = Math.max(1, countWords(piece)) / totalWords;
+      var end = i === pieces.length - 1
+        ? seg.end
+        : round3(cursor + span * share);
+      var out = Object.assign({}, seg, {
+        start: round3(cursor), end: end, text: piece
+      });
+      cursor = end;
+      return out;
+    });
+  }
+
   function segmentDuration(seg) {
     return Math.max(0, round3((seg.end || 0) - (seg.start || 0)));
   }
@@ -277,6 +306,7 @@
     findOverlaps: findOverlaps,
     shiftSegments: shiftSegments,
     mergeAdjacentSegments: mergeAdjacentSegments,
+    splitSegmentBySentence: splitSegmentBySentence,
     segmentDuration: segmentDuration,
     countWords: countWords,
     estimateSpeechSeconds: estimateSpeechSeconds,

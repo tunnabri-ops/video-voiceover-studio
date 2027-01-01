@@ -185,3 +185,19 @@ test('mergeAdjacentSegments joins close cues, keeps far ones apart', () => {
   assert.equal(core.mergeAdjacentSegments(segs, 0.1).length, 3);
   assert.equal(segs[0].end, 2);
 });
+
+
+test('splitSegmentBySentence shares time by word count', () => {
+  const seg = { start: 0, end: 10, text: 'One two. Three four five six!' };
+  const parts = core.splitSegmentBySentence(seg);
+  assert.equal(parts.length, 2);
+  assert.equal(parts[0].text, 'One two.');
+  assert.ok(Math.abs(parts[0].end - 10 * 2 / 6) < 0.01);
+  assert.equal(parts[1].start, parts[0].end);
+  assert.equal(parts[1].end, 10);
+  // Bangla danda sentences split too; single sentence stays whole.
+  assert.equal(core.splitSegmentBySentence(
+    { start: 0, end: 4, text: 'প্রথম বাক্য। দ্বিতীয় বাক্য।' }).length, 2);
+  assert.equal(core.splitSegmentBySentence(
+    { start: 0, end: 4, text: 'Only one' }).length, 1);
+});
