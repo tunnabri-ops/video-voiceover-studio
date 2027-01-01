@@ -209,6 +209,25 @@
     });
   }
 
+  // Merge neighbouring segments separated by at most `maxGap` seconds
+  // (default 0.4) into one segment with joined text. Handy after
+  // importing subtitles that split one sentence across several cues.
+  // Returns new objects; the input is not mutated.
+  function mergeAdjacentSegments(segments, maxGap) {
+    var gap = isFinite(maxGap) && maxGap >= 0 ? maxGap : 0.4;
+    var out = [];
+    sortedSegments(segments).forEach(function (seg) {
+      var last = out[out.length - 1];
+      if (last && seg.start - last.end <= gap) {
+        last.end = round3(Math.max(last.end, seg.end));
+        last.text = (last.text.trim() + ' ' + String(seg.text || '').trim()).trim();
+      } else {
+        out.push(Object.assign({}, seg));
+      }
+    });
+    return out;
+  }
+
   function segmentDuration(seg) {
     return Math.max(0, round3((seg.end || 0) - (seg.start || 0)));
   }
@@ -257,6 +276,7 @@
     activeSegmentAt: activeSegmentAt,
     findOverlaps: findOverlaps,
     shiftSegments: shiftSegments,
+    mergeAdjacentSegments: mergeAdjacentSegments,
     segmentDuration: segmentDuration,
     countWords: countWords,
     estimateSpeechSeconds: estimateSpeechSeconds,

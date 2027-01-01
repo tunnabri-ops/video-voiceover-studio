@@ -169,3 +169,19 @@ test('segmentDuration never goes negative', () => {
   assert.equal(core.segmentDuration({ start: 2, end: 5.5 }), 3.5);
   assert.equal(core.segmentDuration({ start: 5, end: 2 }), 0);
 });
+
+
+test('mergeAdjacentSegments joins close cues, keeps far ones apart', () => {
+  const segs = [
+    { start: 0, end: 2, text: 'Hello' },
+    { start: 2.3, end: 4, text: 'world.' },
+    { start: 9, end: 11, text: 'Later line' }
+  ];
+  const merged = core.mergeAdjacentSegments(segs);
+  assert.equal(merged.length, 2);
+  assert.deepEqual(merged[0], { start: 0, end: 4, text: 'Hello world.' });
+  assert.equal(merged[1].text, 'Later line');
+  // A tighter gap keeps all three; input is not mutated.
+  assert.equal(core.mergeAdjacentSegments(segs, 0.1).length, 3);
+  assert.equal(segs[0].end, 2);
+});
